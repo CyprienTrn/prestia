@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Choisissez un nouveau mot de passe</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; }
+  a { color: #7A2E4D; }
+  @media (max-width: 600px) {
+    .prestia-carte { padding: 32px 22px 28px !important; border-radius: 16px !important; }
+    .prestia-titre { font-size: 26px !important; line-height: 32px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#F2E6E0;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Choisissez un nouveau mot de passe.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2E6E0;">
+  <tr><td align="center" style="padding:32px 12px 40px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+      <tr><td style="padding:0 6px 20px;">
+        <a href="{{ .SiteURL }}" style="text-decoration:none;font:600 26px/30px Fraunces, Georgia, 'Times New Roman', serif;color:#2A1A24;">Prestia<span style="color:#7A2E4D;">.</span></a>
+      </td></tr>
+      <tr><td class="prestia-carte" style="background:#FFFFFF;border-radius:24px;padding:40px 40px 36px;">
+        <p style="margin:0;font:600 12px/16px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;letter-spacing:0.14em;text-transform:uppercase;color:#7A2E4D;">Mot de passe</p>
+        <h1 class="prestia-titre" style="margin:12px 0 0;font:600 30px/36px Fraunces, Georgia, 'Times New Roman', serif;color:#2A1A24;">Choisissez un nouveau mot de passe</h1>
+        <p style="margin:0;margin-top:14px;font:16px/24px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#2A1A24;">Vous avez demandé à réinitialiser le mot de passe de votre compte Prestia.</p>
+        
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:32px 0 0;"><tr>
+        <td style="border-radius:999px;background:#7A2E4D;">
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;border-radius:999px;font:600 16px/20px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#FFFFFF;text-decoration:none;">Choisir un nouveau mot de passe</a>
+        </td>
+      </tr></table>
+        <p style="margin:0;margin-top:16px;font:14px/21px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#6B5761;">Vous n'êtes pas à l'origine de cette demande ? Ignorez cet e-mail : votre mot de passe ne change pas.</p><p style="margin:0;margin-top:16px;font:14px/21px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#6B5761;">Le bouton ne s'ouvre pas ? Copiez ce lien dans votre navigateur : <a href="{{ .ConfirmationURL }}" style="color:#6B5761;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+      </td></tr>
+      <tr><td style="padding:24px 6px 0;font:12px/18px 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#6B5761;">
+        Cet e-mail vous est envoyé par Prestia à la suite d'une demande faite avec votre adresse.
+        
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

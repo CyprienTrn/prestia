@@ -1,0 +1,14 @@
+# En-têtes HTTP envoyés par Cloudflare Pages (voir docs/deploiement.md et docs/widget.md).
+# Ce fichier est copié tel quel dans dist/ au build.
+
+# Le widget de réservation s'affiche dans un cadre (iframe) sur le site des pros.
+/widget/*
+  Content-Security-Policy: frame-ancestors *
+
+# Script du widget : cache court, pour que ses corrections arrivent vite chez tous les pros.
+/widget.js
+  Cache-Control: public, max-age=3600
+
+# Fichiers générés par Vite : leur nom change à chaque version, ils peuvent rester en cache un an.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

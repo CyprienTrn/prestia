@@ -1,0 +1,179 @@
+-- ==================================================================
+-- Outils partagés par les tests de la base (pgTAP).
+-- Inclus en tête de chaque fichier avec « \ir outils/initialiser.psql »,
+-- à l'intérieur de la transaction du test : tout est annulé à la fin (rollback).
+--
+-- Ce fichier n'a pas l'extension .sql : « supabase test db » ne le lance pas seul.
+-- ==================================================================
+
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+
+create schema if not exists tests;
+grant usage on schema tests to public;
+
+-- ------------------------------------------------------------------
+-- Session : agir comme une personne connectée, un visiteur, ou l'administrateur
+-- ------------------------------------------------------------------
+
+-- Connecté : rôle « authenticated » et identifiant dans le jeton, comme le fait PostgREST.
+create or replace function tests.connecter(p_user uuid)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_user::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+-- Visiteur non connecté.
+create or replace function tests.anonyme()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  perform set_config('role', 'anon', true);
+end;
+$$;
+
+-- Retour à l'administrateur (aucune règle d'accès), pour préparer ou vérifier les données.
+create or replace function tests.admin()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('role', 'none', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+grant execute on all functions in schema tests to public;
+
+-- ------------------------------------------------------------------
+-- Données : comptes, fiche pro, prestations, fiches clients, rendez-vous.
+-- Les colonnes facultatives ne sont écrites que si elles existent, pour suivre le schéma du projet.
+-- ------------------------------------------------------------------
+
+create or replace function tests.colonne(p_table text, p_colonne text)
+returns boolean
+language sql
+stable
+as $$
+  select exists (
+    select 1 from information_schema.columns
+    where table_schema || '.' || table_name = p_table and column_name = p_colonne
+  );
+$$;
+
+-- Compte Supabase (auth.users) et profil (role : 'pro' ou 'client').
+create or replace function tests.creer_compte(p_email text, p_role text, p_nom text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+begin
+  if tests.colonne('auth.users', 'raw_user_meta_data') then
+    execute 'insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)'
+      using v_id, p_email, jsonb_build_object('role', p_role, 'full_name', p_nom);
+  else
+    insert into auth.users (id, email) values (v_id, p_email);
+  end if;
+
+  -- Le projet peut créer le profil par un déclencheur : on complète ou on crée.
+  if exists (select 1 from public.profiles where id = v_id) then
+    update public.profiles set role = p_role, full_name = p_nom where id = v_id;
+  else
+    insert into public.profiles (id, role, full_name) values (v_id, p_role, p_nom);
+  end if;
+  return v_id;
+end;
+$$;
+
+-- Fiche pro d'un compte (réutilise celle qu'un déclencheur aurait déjà créée).
+create or replace function tests.creer_pro(p_user uuid, p_slug text, p_nom text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  select id into v_id from public.pros where user_id = p_user limit 1;
+  if v_id is null then
+    insert into public.pros (user_id, slug, nom) values (p_user, p_slug, p_nom) returning id into v_id;
+  else
+    update public.pros set slug = p_slug, nom = p_nom where id = v_id;
+  end if;
+  return v_id;
+end;
+$$;
+
+create or replace function tests.creer_prestation(p_pro uuid, p_nom text, p_prix_centimes integer, p_duree integer default 60)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.prestations (pro_id, nom, prix_centimes, duree_minutes)
+  values (p_pro, p_nom, p_prix_centimes, p_duree)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Fiche client du carnet du pro (table clientes).
+create or replace function tests.creer_fiche_client(p_pro uuid, p_prenom text, p_nom text, p_email text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.clientes (pro_id, prenom, nom, email) values (p_pro, p_prenom, p_nom, p_email) returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Rendez-vous. p_en_ligne : réservé par le client sur la page publique.
+create or replace function tests.creer_rdv(
+  p_pro uuid,
+  p_email text,
+  p_nom text,
+  p_debut timestamptz,
+  p_prestation uuid default null,
+  p_en_ligne boolean default true,
+  p_prix_centimes integer default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_nom_prestation text;
+  v_duree integer;
+  v_colonnes text := 'id, pro_id, debut, fin, cliente_nom, cliente_email, prestation_id, prestation_nom';
+  v_valeurs text := '$1, $2, $3, $4, $5, $6, $7, $8';
+begin
+  select nom, duree_minutes into v_nom_prestation, v_duree from public.prestations where id = p_prestation;
+  if tests.colonne('public.rendez_vous', 'en_ligne') then
+    v_colonnes := v_colonnes || ', en_ligne';
+    v_valeurs := v_valeurs || ', $9';
+  end if;
+  if tests.colonne('public.rendez_vous', 'prix_centimes') then
+    v_colonnes := v_colonnes || ', prix_centimes';
+    v_valeurs := v_valeurs || ', $10';
+  end if;
+  execute format('insert into public.rendez_vous (%s) values (%s)', v_colonnes, v_valeurs)
+    using v_id, p_pro, p_debut, p_debut + make_interval(mins => coalesce(v_duree, 60)), p_nom, p_email,
+          p_prestation, v_nom_prestation, p_en_ligne, p_prix_centimes;
+  return v_id;
+end;
+$$;
+
+grant execute on all functions in schema tests to public;
