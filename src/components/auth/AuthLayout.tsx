@@ -20,7 +20,7 @@ type AuthLayoutProps = {
 /**
  * Mise en page commune connexion / inscription.
  * - lg et + : panneau prune éditorial (sticky) à gauche, formulaire à droite.
- * - < lg : formulaire seul, marque en en-tête.
+ * - < lg : bandeau prune (marque, accroche) puis le formulaire sur une feuille arrondie, comme l'app mobile.
  */
 export function AuthLayout({
   intro,
@@ -70,28 +70,42 @@ export function AuthLayout({
         </div>
       </aside>
 
-      {/* ---------- Colonne formulaire ---------- */}
-      <main className="flex min-h-dvh flex-col px-5 sm:px-8 lg:px-12 xl:px-20">
-        <header className="flex items-center gap-4 py-6">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 font-display text-title-3 font-semibold text-prune no-underline lg:hidden"
-          >
-            Prestia
-            <span aria-hidden className="h-1 w-1 rounded-full bg-prune" />
-          </Link>
-          <p className="ml-auto text-small text-ink-muted">
-            <span className="hidden sm:inline">{switchPrompt} </span>
-            <Link
-              to={switchTo}
-              className="font-semibold text-prune hover:underline"
-            >
-              {switchLabel}
-            </Link>
-          </p>
-        </header>
+      {/* ---------- Colonne formulaire ----------
+          < lg : comme l'app mobile, un bandeau prune (marque, accroche) et le formulaire sur une
+          feuille arrondie qui le recouvre. lg et + : simple en-tête, le panneau prune est à gauche. */}
+      <main className="flex min-h-dvh flex-col lg:px-12 xl:px-20">
+        <div className="relative overflow-hidden bg-prune px-5 pb-14 text-on-prune sm:px-8 sm:pb-16 lg:overflow-visible lg:bg-transparent lg:p-0 lg:text-ink">
+          <div className="lg:hidden">
+            <AsideDecor />
+          </div>
 
-        <div className="flex flex-1 items-center justify-center py-8 lg:py-12">
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <header className="flex items-center gap-4 pt-5 lg:py-6">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 font-display text-title-3 font-semibold text-on-prune no-underline lg:hidden"
+              >
+                Prestia
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-on-prune" />
+              </Link>
+              <p className="ml-auto flex items-center gap-2 text-small">
+                <span className="hidden text-on-prune/75 sm:inline lg:text-ink-muted">
+                  {switchPrompt}
+                </span>
+                <Link
+                  to={switchTo}
+                  className="inline-flex h-9 items-center rounded-full border border-on-prune/35 px-4 font-semibold text-on-prune no-underline transition-colors hover:bg-on-prune/10 lg:h-auto lg:border-0 lg:px-0 lg:text-prune lg:hover:bg-transparent lg:hover:underline"
+                >
+                  {switchLabel}
+                </Link>
+              </p>
+            </header>
+
+            <div className="mt-9 lg:hidden">{intro}</div>
+          </div>
+        </div>
+
+        <div className="relative -mt-7 flex flex-1 justify-center rounded-t-[28px] bg-surface px-5 pb-10 pt-8 sm:px-8 lg:mt-0 lg:items-center lg:rounded-none lg:p-0 lg:py-12">
           <div className="w-full max-w-md">{children}</div>
         </div>
       </main>

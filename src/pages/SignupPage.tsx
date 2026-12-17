@@ -178,14 +178,14 @@ export function SignupPage() {
             <legend className="mb-2 block text-small font-semibold text-ink">
               Je m'inscris en tant que
             </legend>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               {ROLES.map((r) => {
                 const checked = role === r.value;
                 return (
                   <label
                     key={r.value}
                     className={cn(
-                      "relative flex cursor-pointer gap-3 rounded-lg border p-4 pr-9 transition-colors",
+                      "relative flex cursor-pointer flex-col gap-2.5 rounded-[18px] border p-3.5 pr-8 transition-colors sm:flex-row sm:gap-3 sm:rounded-lg sm:p-4 sm:pr-9",
                       "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-prune has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-surface",
                       checked
                         ? "border-prune bg-prune/5"

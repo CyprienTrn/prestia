@@ -26,6 +26,8 @@ type Props = {
   /** Position du visiteur (« Autour de moi »). */
   depuis: { lat: number; lng: number } | null;
   className?: string;
+  /** Espace laissé sous la fiche du pro choisi (px) : le bouton Liste / Carte flotte en bas sur téléphone. */
+  margeBas?: number;
 };
 
 /** Teintes du fond de carte, accordées à la charte (crème, mauve, sauge). */
@@ -82,7 +84,7 @@ function styliserRepere(el: HTMLElement, actif: boolean) {
   el.style.zIndex = actif ? "3" : approx ? "1" : "2";
 }
 
-export function CartePros({ pros, selection, survol, onSelection, onBornes, cadrage, depuis, className }: Props) {
+export function CartePros({ pros, selection, survol, onSelection, onBornes, cadrage, depuis, className, margeBas = 12 }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteMapLibre | null>(null);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
@@ -321,8 +323,11 @@ export function CartePros({ pros, selection, survol, onSelection, onBornes, cadr
       )}
 
       {choisi && (
-        <article className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-[420px] gap-3 rounded-lg border border-line bg-raised p-2.5 shadow-[0_12px_32px_rgba(42,26,36,0.22)]">
-          <div className="size-24 flex-none overflow-hidden rounded-md" style={{ backgroundColor: choisi.teinte }}>
+        <article
+          style={{ bottom: margeBas }}
+          className="absolute inset-x-3 z-10 mx-auto flex max-w-[420px] gap-3 rounded-[20px] border border-line bg-raised p-2.5 shadow-[0_12px_32px_rgba(42,26,36,0.22)]"
+        >
+          <div className="size-24 flex-none overflow-hidden rounded-[14px]" style={{ backgroundColor: choisi.teinte }}>
             {choisi.photos[0] && <img src={choisi.photos[0]} alt="" className="h-full w-full object-cover" />}
           </div>
           <div className="min-w-0 flex-1 py-0.5">

@@ -35,10 +35,10 @@ export function AsideIntro({ eyebrow, title, text }: AsideIntroProps) {
         {eyebrow}
       </p>
       {/* <p> et non <h1> : le vrai titre de la page est dans le formulaire (visible aussi sur mobile) */}
-      <p className="mt-4 text-balance font-display text-[clamp(2.25rem,3.3vw,3.5rem)] font-semibold leading-[1.05]">
+      <p className="mt-3 text-balance font-display text-[30px] font-semibold leading-[1.08] sm:text-[38px] lg:mt-4 lg:text-[clamp(2.25rem,3.3vw,3.5rem)] lg:leading-[1.05]">
         {title}
       </p>
-      <p className="mt-5 max-w-md text-on-prune/80">{text}</p>
+      <p className="mt-3 max-w-md text-small text-on-prune/80 sm:text-base lg:mt-5">{text}</p>
     </div>
   );
 }
